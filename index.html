@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Present Simple Fishing Game - Slow Fish</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,sans-serif}
+#game{position:relative;width:100vw;height:100vh;overflow:hidden}
+#score,#instruction{position:absolute;background:#fff;padding:10px 16px;border-radius:12px;font-weight:bold;z-index:1000}
+#score{left:10px;top:10px;font-size:24px}
+#instruction{left:50%;top:10px;transform:translateX(-50%);font-size:20px}
+#rod{position:absolute;width:180px;pointer-events:none;z-index:999}
+#bucket{position:absolute;right:20px;bottom:20px;font-size:90px}
+.fish-container{position:absolute;width:170px;text-align:center;cursor:pointer}
+.fish{width:120px;display:block;margin:auto}
+.word{display:inline-block;background:#fff8e8;border:3px dashed #5ba7e8;border-radius:12px;padding:6px 12px;font-size:24px;font-weight:bold}
+#win{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:30px;border-radius:16px;text-align:center;z-index:3000}
+#restartBtn{padding:12px 24px;font-size:24px;border:none;border-radius:12px;background:#4CAF50;color:white;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="score">Score: 0 / 10</div>
+<div id="instruction">Catch ONLY the correctly spelled words!</div>
+<img id="rod" src="https://i.ibb.co/hFKD5ftQ/18.png">
+<div id="bucket">🪣</div>
+<div id="win">
+🎉 Excellent!<br><br>
+<button id="restartBtn">🎣 Play Again!</button>
+</div>
+</div>
+
+<script>
+const correctWords=["likes","plays","reads","swims","jumps","sings","writes","cooks","watches","goes"];
+const wrongWords=["liks","plaes","reeds","swimss","jumpz","singss","writs","cookss","watchs","gos"];
+const imgs=[
+"https://i.ibb.co/kVyp9jY4/19.png","https://i.ibb.co/KcXSckkX/20.png",
+"https://i.ibb.co/k2r6wQvC/21.png","https://i.ibb.co/6cJLY976/22.png",
+"https://i.ibb.co/Jjd9t6m0/23.png","https://i.ibb.co/Fk1SqK2w/24.png",
+"https://i.ibb.co/4w8bVMMx/25.png","https://i.ibb.co/v4PB4PSV/26.png"
+];
+
+const fishes=[];
+let score=0,caught=0;
+
+function addFish(word,good,i){
+ const f=document.createElement('div');
+ f.className='fish-container';
+ f.x=Math.random()*(innerWidth-220);
+ f.y=120+Math.random()*(innerHeight-320);
+
+ // СНИЖЕННАЯ СКОРОСТЬ
+ f.vx=(0.3+Math.random()*0.8)*(Math.random()>.5?1:-1);
+ f.vy=(0.2+Math.random()*0.5)*(Math.random()>.5?1:-1);
+
+ f.innerHTML=`<img class="fish" src="${imgs[i%imgs.length]}"><div class="word">${word}</div>`;
+ f.style.left=f.x+'px';
+ f.style.top=f.y+'px';
+
+ f.onclick=()=>{
+   if(good){
+      score++;
+      caught++;
+      document.getElementById('score').textContent=`Score: ${score} / 10`;
+      f.remove();
+      if(caught===10) document.getElementById('win').style.display='block';
+   }else{
+      alert('Try Again!');
+   }
+ };
+
+ document.getElementById('game').appendChild(f);
+ fishes.push(f);
+}
+
+correctWords.forEach((w,i)=>addFish(w,true,i));
+wrongWords.forEach((w,i)=>addFish(w,false,i+10));
+
+function animate(){
+ for(const f of fishes){
+   if(!f.isConnected) continue;
+
+   f.x+=f.vx;
+   f.y+=f.vy;
+
+   if(f.x<0 || f.x>innerWidth-170) f.vx*=-1;
+   if(f.y<90 || f.y>innerHeight-170) f.vy*=-1;
+
+   f.style.left=f.x+'px';
+   f.style.top=f.y+'px';
+ }
+ requestAnimationFrame(animate);
+}
+animate();
+
+document.addEventListener('mousemove',e=>{
+ const rod=document.getElementById('rod');
+ rod.style.left=(e.clientX-90)+'px';
+ rod.style.top=(e.clientY-20)+'px';
+});
+
+document.getElementById('restartBtn').onclick=()=>location.reload();
+</script>
+</body>
+</html>
